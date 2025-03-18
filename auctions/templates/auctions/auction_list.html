@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GoDaddy Auctions - Live Updates</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <div class="container mt-5">
+      <h1 class="text-center mb-4">🔥 GoDaddy Auctions (Real-Time Updates)</h1>
+
+      <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Bids</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody id="auction-table">
+          {% for auction in auctions %}
+          <tr>
+            <td><strong>{{ auction.domain }}</strong></td>
+            <td>{{ auction.bids }}</td>
+            <td>${{ auction.price }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center">No auction data available.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ✅ WebSocket Script for Live Updates -->
+    <script>
+      function connectWebSocket() {
+        let socket = new WebSocket(
+          "ws://" + window.location.host + "/ws/live_auctions/"
+        );
+
+        socket.onopen = function () {
+          console.log("✅ WebSocket connected!");
+        };
+
+        socket.onmessage = function (event) {
+          let data = JSON.parse(event.data);
+          console.log("📩 Message received:", data.response);
+        };
+
+        socket.onerror = function (error) {
+          console.error("⚠️ WebSocket Error:", error);
+        };
+
+        socket.onclose = function () {
+          console.warn(
+            "⚠️ WebSocket closed unexpectedly. Reconnecting in 3 seconds..."
+          );
+          setTimeout(connectWebSocket, 3000); // ✅ Auto-reconnect after 3 seconds
+        };
+      }
+
+      connectWebSocket();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GoDaddy Auctions</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <div class="container mt-5">
+      <h1 class="text-center mb-4">🔥 Active Auctions</h1>
+
+      <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>Domain</th>
+            <th>Starting Price</th>
+            <th>Highest Bid</th>
+            <th>End Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for auction in auctions %}
+          <tr>
+            <td><strong>{{ auction.domain }}</strong></td>
+            <td>${{ auction.start_price }}</td>
+            <td>${{ auction.highest_bid }}</td>
+            <td>
+              <span
+                id="countdown-{{ forloop.counter }}"
+                data-end-time="{{ auction.end_time }}"
+              ></span>
+            </td>
+            <td>
+              <form action="{% url 'place_bid' %}" method="POST" class="d-flex">
+                {% csrf_token %}
+                <input
+                  type="hidden"
+                  name="domain"
+                  value="{{ auction.domain }}"
+                />
+                <input
+                  type="number"
+                  name="bid_amount"
+                  class="form-control me-2"
+                  placeholder="Enter Bid Amount"
+                  required
+                />
+                <button type="submit" class="btn btn-success">
+                  💰 Place Bid
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bootstrap JS & Countdown Timer Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Countdown Timer for Auction End Time
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('[id^="countdown-"]').forEach(function (el) {
+          let endTime = new Date(el.getAttribute("data-end-time")).getTime();
+
+          function updateCountdown() {
+            let now = new Date().getTime();
+            let timeLeft = endTime - now;
+
+            if (timeLeft <= 0) {
+              el.innerHTML = "Auction Ended";
+            } else {
+              let hours = Math.floor((timeLeft / (1000 * 60 * 60)) % 24);
+              let minutes = Math.floor((timeLeft / (1000 * 60)) % 60);
+              let seconds = Math.floor((timeLeft / 1000) % 60);
+              el.innerHTML = `${hours}h ${minutes}m ${seconds}s`;
+            }
+          }
+          setInterval(updateCountdown, 1000);
+          updateCountdown();
+        });
+      });
+    </script>
+  </body>
+</html>
